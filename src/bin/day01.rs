@@ -1,7 +1,8 @@
-use std::{collections::HashMap, env::args, fs};
+use aoc2026::get_file;
+use std::collections::HashMap;
 
 fn main() {
-    let file = fs::read_to_string(args().nth(1).expect("input file")).unwrap();
+    let file = get_file(None);
     let file: Vec<_> = file
         .trim()
         .split('\n')
