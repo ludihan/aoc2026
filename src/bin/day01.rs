@@ -2,7 +2,7 @@ use aoc2026::get_file;
 use std::collections::HashMap;
 
 fn main() {
-    let file = get_file(None);
+    let file = get_file();
     let file: Vec<_> = file
         .trim()
         .split('\n')
