@@ -8,7 +8,7 @@ fn main() {
     let mut mat = Matrix::new(file);
     let trees = mat.find_trees();
     println!("{}", mat.find_squares(trees.clone()));
-    // dbg!(mat.find_rotated_squares(trees));
+    println!("{}", mat.find_rotated_squares(trees.clone()));
 }
 
 #[derive(Debug)]
@@ -92,31 +92,40 @@ impl Matrix {
         }
         squares
     }
-    // fn find_rotated_squares(&self, trees: Vec<(usize, usize)>) -> usize {
-    //     let mut squares = 0;
-    //     for i in 0..trees.len() {
-    //         let tree = trees[i];
-    //         let (x, y) = tree;
-    //         for v in &trees[i + 1..] {
-    //             let diff_x = v.0 + (x);
-    //             let diff_y = v.1 + (y);
-    //             if [
-    //                 self.get(x, y),
-    //                 self.get(x, y + diff_y),
-    //                 self.get(x + diff_x, y),
-    //                 self.get(x + diff_x, y + diff_y),
-    //             ]
-    //             .iter()
-    //             .all(|x| match x {
-    //                 None => false,
-    //                 Some(x) => *x == '#',
-    //             }) {
-    //                 squares += 1;
-    //             }
-    //         }
-    //     }
-    //     squares
-    // }
+    fn find_rotated_squares(&self, trees: Vec<(usize, usize)>) -> usize {
+        let mut squares = 0;
+        for i in 0..trees.len() {
+            let tree = trees[i];
+            let (x, y) = tree;
+            for v in &trees[i + 1..] {
+                let diff_x = v.0 as i32 - x as i32;
+                let diff_y = v.1 as i32 - y as i32;
+                if diff_x > 0 && diff_y >= 0 {
+                    if let (Ok(x3), Ok(y3), Ok(x4), Ok(y4)) = (
+                        usize::try_from(v.0 as i32 - diff_y),
+                        usize::try_from(v.1 as i32 + diff_x),
+                        usize::try_from(x as i32 - diff_y),
+                        usize::try_from(y as i32 + diff_x),
+                    ) {
+                        if [
+                            self.get(x, y),
+                            self.get(v.0, v.1),
+                            self.get(x3, y3),
+                            self.get(x4, y4),
+                        ]
+                        .iter()
+                        .all(|x| match x {
+                            None => false,
+                            Some(x) => *x == '#',
+                        }) {
+                            squares += 1;
+                        }
+                    }
+                }
+            }
+        }
+        squares
+    }
 }
 impl Index<(usize, usize)> for Matrix {
     type Output = char;
